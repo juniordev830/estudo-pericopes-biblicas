@@ -42,6 +42,19 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Diagnóstico opcional de sobreposição
+
+Adicione `"diagnostico": true` ao objeto JSON para listar os
+`versiculos_anotados` e as `sobreposicoes` (versículos com observações em
+mais de um bloco). Cada bloco válido conta uma vez para cada versículo
+em seu intervalo. Por exemplo, os blocos de 5 a 7 e de 7 a 8 produzem a
+sobreposição `{"versiculo": 7, "observacoes": 2}`.
+
+O diagnóstico não altera lacunas nem cobertura: cada versículo anotado
+continua contando uma única vez na porcentagem. Sem o campo (ou com
+`false`), a saída JSON permanece igual. O formato CSV continua exportando
+somente as lacunas.
+
 ## Código e roteiro de estudo
 
 Como tratar lacunas adjacentes sem emitir intervalos sobrepostos? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.

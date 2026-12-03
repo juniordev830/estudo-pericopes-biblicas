@@ -1,6 +1,7 @@
 'Organize uma passagem em blocos e identifique versículos ainda sem observação.'
 
 import argparse
+from collections import Counter
 from contextlib import nullcontext
 import sys
 from relatorio_csv import escrever_csv
@@ -39,17 +40,32 @@ def run(data):
     inicio, fim = inteiro(data["inicio"], 1), inteiro(data["fim"], 1)
     if fim < inicio or fim - inicio > 200:
         raise ValueError("Informe um intervalo crescente de até 201 versículos.")
-    anotados = set()
+    diagnostico = data.get("diagnostico", False)
+    if type(diagnostico) is not bool:
+        raise ValueError("diagnostico deve ser booleano.")
+
+    contagens = Counter()
     for bloco in data["blocos"]:
         primeiro, ultimo = inteiro(bloco["inicio"], 1), inteiro(bloco["fim"], 1)
         if not inicio <= primeiro <= ultimo <= fim:
             raise ValueError("Bloco fora da perícope ou em ordem inversa.")
         texto(bloco["observacao"])
-        anotados.update(range(primeiro, ultimo + 1))
-    faltam = sorted(set(range(inicio, fim + 1)) - anotados)
-    return {"referencia": texto(data["referencia"]), "sem_observacao": faltam,
-            "lacunas": agrupar_lacunas(faltam),
-            "cobertura_percentual": round(100 * len(anotados) / (fim - inicio + 1), 1)}
+        contagens.update(range(primeiro, ultimo + 1))
+    faltam = [versiculo for versiculo in range(inicio, fim + 1) if versiculo not in contagens]
+    resultado = {
+        "referencia": texto(data["referencia"]),
+        "sem_observacao": faltam,
+        "lacunas": agrupar_lacunas(faltam),
+        "cobertura_percentual": round(100 * len(contagens) / (fim - inicio + 1), 1),
+    }
+    if diagnostico:
+        anotados = sorted(contagens)
+        resultado["versiculos_anotados"] = anotados
+        resultado["sobreposicoes"] = [
+            {"versiculo": versiculo, "observacoes": contagens[versiculo]}
+            for versiculo in anotados if contagens[versiculo] > 1
+        ]
+    return resultado
 
 
 def objeto_sem_campos_repetidos(pares):
