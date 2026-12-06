@@ -88,3 +88,34 @@ class DiagnosticoCliTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, b"")
         self.assertIn(b"texto", resultado.stderr)
+
+
+class SobreposicoesCsvTest(unittest.TestCase):
+    def test_exporta_as_mesmas_contagens_do_diagnostico_em_ordem(self):
+        import csv
+
+        resultado = cli({**BASE, "diagnostico": False}, "--csv-sobreposicoes")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        linhas = list(csv.DictReader(resultado.stdout.decode("utf-8").splitlines(), delimiter=";"))
+        self.assertEqual(linhas, [
+            {"referencia": BASE["referencia"], "versiculo": "6", "observacoes": "2"},
+            {"referencia": BASE["referencia"], "versiculo": "7", "observacoes": "3"},
+        ])
+        self.assertEqual(resultado.stdout, cli({**BASE, "diagnostico": True}, "--csv-sobreposicoes").stdout)
+
+    def test_sem_sobreposicoes_exporta_apenas_cabecalho(self):
+        resultado = cli({**BASE, "blocos": BASE["blocos"][:1]}, "--csv-sobreposicoes")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout, b'"referencia";"versiculo";"observacoes"\n')
+
+    def test_nao_combina_os_formatos_csv(self):
+        resultado = cli(BASE, "--csv", "--csv-sobreposicoes")
+        self.assertEqual(resultado.returncode, 2)
+        self.assertIn(b"not allowed with argument", resultado.stderr)
+        self.assertEqual(resultado.stdout, b"")
+
+    def test_nao_exporta_dados_invalidos(self):
+        resultado = cli({**BASE, "diagnostico": "sim"}, "--csv-sobreposicoes")
+        self.assertEqual(resultado.returncode, 2)
+        self.assertIn(b"diagnostico deve ser booleano", resultado.stderr)
+        self.assertEqual(resultado.stdout, b"")
