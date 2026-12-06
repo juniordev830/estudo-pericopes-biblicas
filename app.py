@@ -4,7 +4,7 @@ import argparse
 from collections import Counter
 from contextlib import nullcontext
 import sys
-from relatorio_csv import escrever_csv
+from relatorio_csv import escrever_csv, escrever_sobreposicoes_csv
 import json
 from pathlib import Path
 
@@ -32,7 +32,7 @@ def agrupar_lacunas(versiculos):
     return intervalos
 
 
-def run(data):
+def run(data, *, incluir_diagnostico=False):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["blocos"], list) or any(not isinstance(item, dict) for item in data["blocos"]):
@@ -58,7 +58,7 @@ def run(data):
         "lacunas": agrupar_lacunas(faltam),
         "cobertura_percentual": round(100 * len(contagens) / (fim - inicio + 1), 1),
     }
-    if diagnostico:
+    if diagnostico or incluir_diagnostico:
         anotados = sorted(contagens)
         resultado["versiculos_anotados"] = anotados
         resultado["sobreposicoes"] = [
@@ -87,7 +87,9 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
+    saida = parser.add_mutually_exclusive_group()
+    saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
+    saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
     args = parser.parse_args()
 
     try:
@@ -103,7 +105,7 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = run(data, incluir_diagnostico=args.csv_sobreposicoes)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
@@ -112,6 +114,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
+    elif args.csv_sobreposicoes:
+        escrever_sobreposicoes_csv(result, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

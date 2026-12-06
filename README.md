@@ -52,8 +52,11 @@ sobreposição `{"versiculo": 7, "observacoes": 2}`.
 
 O diagnóstico não altera lacunas nem cobertura: cada versículo anotado
 continua contando uma única vez na porcentagem. Sem o campo (ou com
-`false`), a saída JSON permanece igual. O formato CSV continua exportando
-somente as lacunas.
+`false`), a saída JSON permanece igual. A opção `--csv` continua exportando
+somente as lacunas. Para analisar as sobreposições numa planilha, use
+`python app.py exemplo.json --csv-sobreposicoes > sobreposicoes.csv`.
+Cada linha traz a referência, o versículo e o número de observações.
+Veja o [contrato da exportação](docs/specs/csv-sobreposicoes.md).
 
 ## Código e roteiro de estudo
 
