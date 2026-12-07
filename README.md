@@ -50,9 +50,14 @@ mais de um bloco). Cada bloco válido conta uma vez para cada versículo
 em seu intervalo. Por exemplo, os blocos de 5 a 7 e de 7 a 8 produzem a
 sobreposição `{"versiculo": 7, "observacoes": 2}`.
 
+Para gerar o relatório JSON detalhado sem editar o arquivo de entrada, use
+`python app.py exemplo.json --diagnostico`. A opção funciona também com
+`-` e vale para esta execução, inclusive se o campo no JSON estiver como
+`false`. Escolha o JSON detalhado ou uma das opções CSV, sem combiná-las.
+
 O diagnóstico não altera lacunas nem cobertura: cada versículo anotado
 continua contando uma única vez na porcentagem. Sem o campo (ou com
-`false`), a saída JSON permanece igual. A opção `--csv` continua exportando
+`false`), a saída JSON permanece igual quando nenhuma opção é passada. A opção `--csv` continua exportando
 somente as lacunas. Para analisar as sobreposições numa planilha, use
 `python app.py exemplo.json --csv-sobreposicoes > sobreposicoes.csv`.
 Cada linha traz a referência, o versículo e o número de observações.

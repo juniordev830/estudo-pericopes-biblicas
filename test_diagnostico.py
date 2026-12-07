@@ -52,6 +52,27 @@ class DiagnosticoCliTest(unittest.TestCase):
         )
         self.assertEqual(relatorio, relatorio_original)
 
+    def test_opcao_cli_equivale_ao_campo_json_sem_alterar_a_entrada(self):
+        esperado = cli({**BASE, "diagnostico": True})
+        self.assertEqual(esperado.returncode, 0, esperado.stderr)
+        for dados in (BASE, {**BASE, "diagnostico": False}):
+            with self.subTest(dados=dados):
+                resultado = cli(dados, "--diagnostico")
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertEqual(resultado.stdout, esperado.stdout)
+
+    def test_opcao_cli_nao_ignora_tipo_invalido_nem_combina_formatos(self):
+        invalido = cli({**BASE, "diagnostico": "sim"}, "--diagnostico")
+        self.assertEqual(invalido.returncode, 2)
+        self.assertIn(b"diagnostico deve ser booleano", invalido.stderr)
+        self.assertEqual(invalido.stdout, b"")
+        for formato in ("--csv", "--csv-sobreposicoes"):
+            with self.subTest(formato=formato):
+                resultado = cli(BASE, "--diagnostico", formato)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn(b"not allowed with argument", resultado.stderr)
+                self.assertEqual(resultado.stdout, b"")
+
     def test_sem_blocos_nao_inventa_versiculos_anotados(self):
         resultado = cli({**BASE, "blocos": [], "diagnostico": True})
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
