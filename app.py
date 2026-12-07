@@ -88,6 +88,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     saida = parser.add_mutually_exclusive_group()
+    saida.add_argument("--diagnostico", action="store_true", help="Incluir sobreposições no relatório JSON sem editar a entrada")
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
     saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
     args = parser.parse_args()
@@ -105,7 +106,7 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_diagnostico=args.csv_sobreposicoes)
+        result = run(data, incluir_diagnostico=args.diagnostico or args.csv_sobreposicoes)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
