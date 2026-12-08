@@ -35,7 +35,7 @@ def agrupar_lacunas(versiculos):
 def run(data, *, incluir_diagnostico=False):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
-    if not isinstance(data["blocos"], list) or any(not isinstance(item, dict) for item in data["blocos"]):
+    if not isinstance(data["blocos"], list):
         raise ValueError("O campo blocos deve ser uma lista de objetos.")
     inicio, fim = inteiro(data["inicio"], 1), inteiro(data["fim"], 1)
     if fim < inicio or fim - inicio > 200:
@@ -45,11 +45,18 @@ def run(data, *, incluir_diagnostico=False):
         raise ValueError("diagnostico deve ser booleano.")
 
     contagens = Counter()
-    for bloco in data["blocos"]:
-        primeiro, ultimo = inteiro(bloco["inicio"], 1), inteiro(bloco["fim"], 1)
-        if not inicio <= primeiro <= ultimo <= fim:
-            raise ValueError("Bloco fora da perícope ou em ordem inversa.")
-        texto(bloco["observacao"])
+    for posicao, bloco in enumerate(data["blocos"], start=1):
+        if not isinstance(bloco, dict):
+            raise ValueError(f"Bloco {posicao}: deve ser um objeto.")
+        try:
+            primeiro, ultimo = inteiro(bloco["inicio"], 1), inteiro(bloco["fim"], 1)
+            if not inicio <= primeiro <= ultimo <= fim:
+                raise ValueError("intervalo fora da perícope ou em ordem inversa.")
+            texto(bloco["observacao"])
+        except KeyError as erro:
+            raise ValueError(f"Bloco {posicao}: campo obrigatório ausente: {erro.args[0]}.") from erro
+        except ValueError as erro:
+            raise ValueError(f"Bloco {posicao}: {erro}") from erro
         contagens.update(range(primeiro, ultimo + 1))
     faltam = [versiculo for versiculo in range(inicio, fim + 1) if versiculo not in contagens]
     resultado = {
