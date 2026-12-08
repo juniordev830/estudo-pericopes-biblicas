@@ -28,6 +28,10 @@ Exemplo de saída para `exemplo.json`:
 }
 ```
 
+Se um bloco estiver inválido, a linha de comando indica sua posição na lista
+e o nome do campo quando ele estiver ausente. As observações não são exibidas
+no erro.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
