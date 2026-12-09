@@ -12,6 +12,10 @@ from pathlib import Path
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as erro:
+        raise ValueError("Use texto Unicode que possa ser exportado em UTF-8.") from erro
     return value.strip()
 
 
