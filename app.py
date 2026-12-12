@@ -4,7 +4,7 @@ import argparse
 from collections import Counter
 from contextlib import nullcontext
 import sys
-from relatorio_csv import escrever_csv, escrever_sobreposicoes_csv
+from relatorio_csv import escrever_csv, escrever_observacoes_csv, escrever_sobreposicoes_csv
 import json
 from pathlib import Path
 
@@ -102,6 +102,7 @@ def main():
     saida.add_argument("--diagnostico", action="store_true", help="Incluir sobreposições no relatório JSON sem editar a entrada")
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
     saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
+    saida.add_argument("--csv-observacoes", action="store_true", help="Exportar os blocos e suas observações em CSV")
     args = parser.parse_args()
 
     try:
@@ -128,6 +129,8 @@ def main():
         escrever_csv(result, sys.stdout)
     elif args.csv_sobreposicoes:
         escrever_sobreposicoes_csv(result, sys.stdout)
+    elif args.csv_observacoes:
+        escrever_observacoes_csv(result["referencia"], data["blocos"], sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

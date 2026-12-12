@@ -34,3 +34,11 @@ def escrever_sobreposicoes_csv(relatorio, destino):
         for item in relatorio["sobreposicoes"]
     )
     escrever_linhas(("referencia", "versiculo", "observacoes"), registros, destino)
+
+
+def escrever_observacoes_csv(referencia, blocos, destino):
+    registros = (
+        (referencia, bloco["inicio"], bloco["fim"], bloco["observacao"])
+        for bloco in blocos
+    )
+    escrever_linhas(("referencia", "inicio", "fim", "observacao"), registros, destino)
