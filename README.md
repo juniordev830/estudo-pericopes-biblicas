@@ -40,6 +40,13 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar os intervalos de versículos sem observação. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
+Para preparar um roteiro de aula a partir dos blocos já anotados, use
+`python app.py exemplo.json --csv-observacoes > observacoes.csv`.
+Cada linha reúne a referência, o início e fim inclusivos e o texto da observação.
+A exportação mantém a ordem do JSON e não une blocos sobrepostos, para manter as
+anotações separadas. Sem blocos, o arquivo contém apenas o cabeçalho. O arquivo
+inclui suas anotações: revise o conteúdo antes de compartilhá-lo.
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash
