@@ -47,6 +47,11 @@ A exportação mantém a ordem do JSON e não une blocos sobrepostos, para mante
 anotações separadas. Sem blocos, o arquivo contém apenas o cabeçalho. O arquivo
 inclui suas anotações: revise o conteúdo antes de compartilhá-lo.
 
+Acrescente `--versiculo 5` ao comando de exportação de observações para
+listar apenas os blocos que incluem o versículo 5. Os intervalos originais e
+a ordem dos blocos são preservados. Se não houver correspondências, sai só
+o cabeçalho; um versículo fora da perícope é rejeitado.
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash

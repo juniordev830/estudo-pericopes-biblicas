@@ -56,3 +56,38 @@ class CsvObservacoesCliTest(unittest.TestCase):
                 self.assertEqual(processo.returncode, 2)
                 self.assertEqual(processo.stdout, b"")
                 self.assertIn(b"not allowed with argument", processo.stderr)
+
+    def test_filtra_blocos_que_contem_o_versiculo_sem_reescrever_intervalos(self):
+        blocos = [
+            {"inicio": 5, "fim": 8, "observacao": "Final"},
+            {"inicio": 1, "fim": 5, "observacao": "Começo"},
+            {"inicio": 6, "fim": 7, "observacao": "Outro"},
+        ]
+        self.assertEqual(self.ler_linhas(self.executar(blocos, "--versiculo", "5")), [
+            ["referencia", "inicio", "fim", "observacao"],
+            ["João 15:1–8", "5", "8", "Final"],
+            ["João 15:1–8", "1", "5", "Começo"],
+        ])
+        self.assertEqual(self.ler_linhas(self.executar(blocos[:1], "--versiculo", "4")), [
+            ["referencia", "inicio", "fim", "observacao"],
+        ])
+
+    def test_valida_filtro_e_blocos_que_ficariam_de_fora(self):
+        fora = self.executar([], "--versiculo", "9")
+        self.assertEqual(fora.returncode, 2)
+        self.assertEqual(fora.stdout, b"")
+        self.assertIn("fora da perícope", fora.stderr.decode("utf-8"))
+        invalido = self.executar([
+            {"inicio": 1, "fim": 1, "observacao": "Anotação para exportar."},
+            {"inicio": 7, "fim": 8, "observacao": " "},
+        ], "--versiculo", "1")
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, b"")
+        self.assertIn(b"Bloco 2:", invalido.stderr)
+        outro_formato = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--csv", "--versiculo", "1"],
+            input=b"{}", capture_output=True,
+        )
+        self.assertEqual(outro_formato.returncode, 2)
+        self.assertEqual(outro_formato.stdout, b"")
+        self.assertIn(b"--csv-observacoes", outro_formato.stderr)

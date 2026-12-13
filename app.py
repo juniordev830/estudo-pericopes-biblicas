@@ -103,7 +103,11 @@ def main():
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
     saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
     saida.add_argument("--csv-observacoes", action="store_true", help="Exportar os blocos e suas observações em CSV")
+    parser.add_argument("--versiculo", type=int, metavar="N",
+                        help="No CSV de observações, listar apenas blocos que contêm o versículo N")
     args = parser.parse_args()
+    if args.versiculo is not None and not args.csv_observacoes:
+        parser.error("--versiculo exige --csv-observacoes.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -119,6 +123,8 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data, incluir_diagnostico=args.diagnostico or args.csv_sobreposicoes)
+        if args.versiculo is not None and not data["inicio"] <= args.versiculo <= data["fim"]:
+            raise ValueError("O versículo selecionado está fora da perícope.")
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
@@ -130,7 +136,10 @@ def main():
     elif args.csv_sobreposicoes:
         escrever_sobreposicoes_csv(result, sys.stdout)
     elif args.csv_observacoes:
-        escrever_observacoes_csv(result["referencia"], data["blocos"], sys.stdout)
+        blocos = data["blocos"]
+        if args.versiculo is not None:
+            blocos = (bloco for bloco in blocos if bloco["inicio"] <= args.versiculo <= bloco["fim"])
+        escrever_observacoes_csv(result["referencia"], blocos, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
