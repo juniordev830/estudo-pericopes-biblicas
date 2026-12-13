@@ -52,6 +52,13 @@ listar apenas os blocos que incluem o versículo 5. Os intervalos originais e
 a ordem dos blocos são preservados. Se não houver correspondências, sai só
 o cabeçalho; um versículo fora da perícope é rejeitado.
 
+Para preparar apenas um trecho da aula, use `--versiculos-entre INÍCIO FIM`
+no lugar de `--versiculo`. Por exemplo, `--csv-observacoes --versiculos-entre 3 6`
+inclui todo bloco que contenha ao menos um versículo de 3 a 6, incluindo os
+extremos. O texto, os intervalos originais e a ordem dos blocos não mudam.
+A faixa deve estar em ordem e dentro da perícope; todos os blocos são validados
+antes da exportação, inclusive os que ficarem de fora.
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash

@@ -103,11 +103,16 @@ def main():
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
     saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
     saida.add_argument("--csv-observacoes", action="store_true", help="Exportar os blocos e suas observações em CSV")
-    parser.add_argument("--versiculo", type=int, metavar="N",
+    filtro = parser.add_mutually_exclusive_group()
+    filtro.add_argument("--versiculo", type=int, metavar="N",
                         help="No CSV de observações, listar apenas blocos que contêm o versículo N")
+    filtro.add_argument("--versiculos-entre", type=int, nargs=2, metavar=("INÍCIO", "FIM"),
+                        help="No CSV de observações, listar blocos que intersectam uma faixa inclusiva")
     args = parser.parse_args()
     if args.versiculo is not None and not args.csv_observacoes:
         parser.error("--versiculo exige --csv-observacoes.")
+    if args.versiculos_entre is not None and not args.csv_observacoes:
+        parser.error("--versiculos-entre exige --csv-observacoes.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -125,6 +130,10 @@ def main():
         result = run(data, incluir_diagnostico=args.diagnostico or args.csv_sobreposicoes)
         if args.versiculo is not None and not data["inicio"] <= args.versiculo <= data["fim"]:
             raise ValueError("O versículo selecionado está fora da perícope.")
+        if args.versiculos_entre is not None:
+            primeiro, ultimo = args.versiculos_entre
+            if not data["inicio"] <= primeiro <= ultimo <= data["fim"]:
+                raise ValueError("--versiculos-entre exige uma faixa em ordem e dentro da perícope.")
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
@@ -139,6 +148,9 @@ def main():
         blocos = data["blocos"]
         if args.versiculo is not None:
             blocos = (bloco for bloco in blocos if bloco["inicio"] <= args.versiculo <= bloco["fim"])
+        elif args.versiculos_entre is not None:
+            primeiro, ultimo = args.versiculos_entre
+            blocos = (bloco for bloco in blocos if bloco["inicio"] <= ultimo and bloco["fim"] >= primeiro)
         escrever_observacoes_csv(result["referencia"], blocos, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
