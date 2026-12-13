@@ -91,3 +91,42 @@ class CsvObservacoesCliTest(unittest.TestCase):
         self.assertEqual(outro_formato.returncode, 2)
         self.assertEqual(outro_formato.stdout, b"")
         self.assertIn(b"--csv-observacoes", outro_formato.stderr)
+
+    def test_filtra_blocos_que_intersectam_a_faixa_inclusiva(self):
+        blocos = [
+            {"inicio": 6, "fim": 8, "observacao": "Toca no fim"},
+            {"inicio": 1, "fim": 3, "observacao": "Toca no início"},
+            {"inicio": 4, "fim": 5, "observacao": "Dentro"},
+            {"inicio": 2, "fim": 7, "observacao": "Contém a seleção"},
+            {"inicio": 2, "fim": 2, "observacao": "Antes"},
+            {"inicio": 7, "fim": 7, "observacao": "Depois"},
+        ]
+        self.assertEqual(self.ler_linhas(self.executar(blocos, "--versiculos-entre", "3", "6")), [
+            ["referencia", "inicio", "fim", "observacao"],
+            *[["João 15:1–8", str(b["inicio"]), str(b["fim"]), b["observacao"]] for b in blocos[:4]],
+        ])
+        self.assertEqual(self.ler_linhas(self.executar(blocos[:1], "--versiculos-entre", "2", "3")), [
+            ["referencia", "inicio", "fim", "observacao"],
+        ])
+
+    def test_faixa_invalida_ou_incompativel_nao_exporta(self):
+        for opcoes in (("0", "2"), ("2", "9"), ("5", "3"), ("1", "2", "--versiculo", "2")):
+            with self.subTest(opcoes=opcoes):
+                processo = self.executar([], "--versiculos-entre", *opcoes)
+                self.assertEqual(processo.returncode, 2)
+                self.assertEqual(processo.stdout, b"")
+                self.assertIn(b"--versiculos-entre", processo.stderr)
+        invalido = self.executar([
+            {"inicio": 1, "fim": 2, "observacao": "Dentro"},
+            {"inicio": 7, "fim": 8, "observacao": " "},
+        ], "--versiculos-entre", "1", "3")
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, b"")
+        self.assertIn(b"Bloco 2:", invalido.stderr)
+        outro_formato = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--csv", "--versiculos-entre", "1", "3"],
+            input=b"{}", capture_output=True,
+        )
+        self.assertEqual(outro_formato.returncode, 2)
+        self.assertEqual(outro_formato.stdout, b"")
+        self.assertIn(b"--csv-observacoes", outro_formato.stderr)
