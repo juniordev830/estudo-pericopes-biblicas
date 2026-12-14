@@ -130,3 +130,35 @@ class CsvObservacoesCliTest(unittest.TestCase):
         self.assertEqual(outro_formato.returncode, 2)
         self.assertEqual(outro_formato.stdout, b"")
         self.assertIn(b"--csv-observacoes", outro_formato.stderr)
+
+    def test_exporta_indice_de_blocos_sem_incluir_observacoes(self):
+        blocos = [
+            {"inicio": 5, "fim": 8, "observacao": "Anotação privada fictícia A"},
+            {"inicio": 1, "fim": 4, "observacao": "Anotação privada fictícia B"},
+        ]
+        indice = self.executar(blocos, "--sem-texto")
+        self.assertEqual(self.ler_linhas(indice), [
+            ["referencia", "inicio", "fim"],
+            ["João 15:1–8", "5", "8"],
+            ["João 15:1–8", "1", "4"],
+        ])
+        self.assertNotIn(b"privada", indice.stdout)
+        self.assertEqual(self.ler_linhas(self.executar(blocos, "--sem-texto", "--versiculo", "2")), [
+            ["referencia", "inicio", "fim"], ["João 15:1–8", "1", "4"],
+        ])
+        self.assertEqual(self.ler_linhas(self.executar([], "--sem-texto")), [
+            ["referencia", "inicio", "fim"],
+        ])
+        invalid = self.executar(blocos + [{"inicio": 2, "fim": 3, "observacao": ""}], "--sem-texto")
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, b"")
+        self.assertIn(b"Bloco 3:", invalid.stderr)
+
+    def test_sem_texto_exige_csv_de_observacoes(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--sem-texto"],
+            input=b"", capture_output=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"--sem-texto exige --csv-observacoes", result.stderr)

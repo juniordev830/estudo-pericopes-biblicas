@@ -47,6 +47,11 @@ A exportação mantém a ordem do JSON e não une blocos sobrepostos, para mante
 anotações separadas. Sem blocos, o arquivo contém apenas o cabeçalho. O arquivo
 inclui suas anotações: revise o conteúdo antes de compartilhá-lo.
 
+Para compartilhar apenas o esquema de blocos sem o texto das anotações, use
+`python app.py exemplo.json --csv-observacoes --sem-texto`. O CSV contém só
+referência, início e fim, na ordem do roteiro. A opção pode ser usada junto
+com os filtros por versículo ou faixa; a validação do roteiro continua igual.
+
 Acrescente `--versiculo 5` ao comando de exportação de observações para
 listar apenas os blocos que incluem o versículo 5. Os intervalos originais e
 a ordem dos blocos são preservados. Se não houver correspondências, sai só

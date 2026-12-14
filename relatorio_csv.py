@@ -36,9 +36,13 @@ def escrever_sobreposicoes_csv(relatorio, destino):
     escrever_linhas(("referencia", "versiculo", "observacoes"), registros, destino)
 
 
-def escrever_observacoes_csv(referencia, blocos, destino):
+def escrever_observacoes_csv(referencia, blocos, destino, *, incluir_texto=True):
+    cabecalho = ("referencia", "inicio", "fim")
+    if incluir_texto:
+        cabecalho += ("observacao",)
     registros = (
-        (referencia, bloco["inicio"], bloco["fim"], bloco["observacao"])
+        (referencia, bloco["inicio"], bloco["fim"]) +
+        ((bloco["observacao"],) if incluir_texto else ())
         for bloco in blocos
     )
-    escrever_linhas(("referencia", "inicio", "fim", "observacao"), registros, destino)
+    escrever_linhas(cabecalho, registros, destino)
