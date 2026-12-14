@@ -108,7 +108,11 @@ def main():
                         help="No CSV de observações, listar apenas blocos que contêm o versículo N")
     filtro.add_argument("--versiculos-entre", type=int, nargs=2, metavar=("INÍCIO", "FIM"),
                         help="No CSV de observações, listar blocos que intersectam uma faixa inclusiva")
+    parser.add_argument("--sem-texto", action="store_true",
+                        help="No CSV de observações, exportar apenas referência e limites dos blocos")
     args = parser.parse_args()
+    if args.sem_texto and not args.csv_observacoes:
+        parser.error("--sem-texto exige --csv-observacoes.")
     if args.versiculo is not None and not args.csv_observacoes:
         parser.error("--versiculo exige --csv-observacoes.")
     if args.versiculos_entre is not None and not args.csv_observacoes:
@@ -151,7 +155,7 @@ def main():
         elif args.versiculos_entre is not None:
             primeiro, ultimo = args.versiculos_entre
             blocos = (bloco for bloco in blocos if bloco["inicio"] <= ultimo and bloco["fim"] >= primeiro)
-        escrever_observacoes_csv(result["referencia"], blocos, sys.stdout)
+        escrever_observacoes_csv(result["referencia"], blocos, sys.stdout, incluir_texto=not args.sem_texto)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
