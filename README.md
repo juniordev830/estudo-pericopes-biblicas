@@ -6,7 +6,7 @@ Organize uma passagem em blocos e identifique versículos ainda sem observação
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Python 3.10 ou mais recente. Por padrão, o programa lê um arquivo JSON local e imprime o relatório em JSON.
 
 ```bash
 python app.py exemplo.json
@@ -31,6 +31,26 @@ Exemplo de saída para `exemplo.json`:
 Se um bloco estiver inválido, a linha de comando indica sua posição na lista
 e o nome do campo quando ele estiver ausente. As observações não são exibidas
 no erro.
+
+## Resumo para compartilhar
+
+Para compartilhar só a quantidade de versículos anotados e faltantes,
+o total da perícope e a porcentagem de cobertura, use:
+
+```bash
+python app.py exemplo.json --resumo
+```
+
+O resumo JSON omite a referência, as posições dos versículos e o texto das
+anotações. Todos os blocos são validados e sobreposições contam apenas uma
+vez. Use `--resumo` no lugar do diagnóstico detalhado ou da exportação CSV.
+
+Para usar a cobertura em uma automação, rode
+`python app.py exemplo.json --falhar-se-incompleta`. O relatório JSON continua
+disponível: o código é 0 quando todos os versículos têm observação, 1 quando
+restam lacunas e 2 quando a entrada ou as opções são inválidas. A opção combina
+com `--diagnostico` ou `--resumo`, mas não com CSV. Ela verifica a presença de observações,
+não a sua qualidade.
 
 ## Fontes e exemplos
 
@@ -96,11 +116,3 @@ Veja o [contrato da exportação](docs/specs/csv-sobreposicoes.md).
 Como tratar lacunas adjacentes sem emitir intervalos sobrepostos? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
-
-
-Para usar a cobertura em uma automação, rode
-`python app.py exemplo.json --falhar-se-incompleta`. O relatório JSON continua
-disponível: o código é 0 quando todos os versículos têm observação, 1 quando
-restam lacunas e 2 quando a entrada ou as opções são inválidas. A opção combina
-com `--diagnostico`, mas não com CSV. Ela verifica a presença de observações,
-não a sua qualidade.
