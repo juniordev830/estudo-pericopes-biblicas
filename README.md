@@ -96,3 +96,11 @@ Veja o [contrato da exportação](docs/specs/csv-sobreposicoes.md).
 Como tratar lacunas adjacentes sem emitir intervalos sobrepostos? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+
+Para usar a cobertura em uma automação, rode
+`python app.py exemplo.json --falhar-se-incompleta`. O relatório JSON continua
+disponível: o código é 0 quando todos os versículos têm observação, 1 quando
+restam lacunas e 2 quando a entrada ou as opções são inválidas. A opção combina
+com `--diagnostico`, mas não com CSV. Ela verifica a presença de observações,
+não a sua qualidade.
