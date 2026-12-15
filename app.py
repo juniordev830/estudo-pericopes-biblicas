@@ -99,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     saida = parser.add_mutually_exclusive_group()
+    saida.add_argument("--resumo", action="store_true", help="Mostrar apenas totais e porcentagem de cobertura em JSON")
     saida.add_argument("--diagnostico", action="store_true", help="Incluir sobreposições no relatório JSON sem editar a entrada")
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
     saida.add_argument("--csv-sobreposicoes", action="store_true", help="Exportar versículos com observação em mais de um bloco")
@@ -161,7 +162,17 @@ def main():
             blocos = (bloco for bloco in blocos if bloco["inicio"] <= ultimo and bloco["fim"] >= primeiro)
         escrever_observacoes_csv(result["referencia"], blocos, sys.stdout, incluir_texto=not args.sem_texto)
     else:
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        relatorio = result
+        if args.resumo:
+            total = data["fim"] - data["inicio"] + 1
+            faltantes = len(result["sem_observacao"])
+            relatorio = {
+                "total_versiculos": total,
+                "anotados": total - faltantes,
+                "faltantes": faltantes,
+                "cobertura_percentual": result["cobertura_percentual"],
+            }
+        print(json.dumps(relatorio, ensure_ascii=False, indent=2, allow_nan=False))
         if args.falhar_se_incompleta and result["sem_observacao"]:
             return 1
     return 0
