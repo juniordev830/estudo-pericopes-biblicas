@@ -110,7 +110,11 @@ def main():
                         help="No CSV de observações, listar blocos que intersectam uma faixa inclusiva")
     parser.add_argument("--sem-texto", action="store_true",
                         help="No CSV de observações, exportar apenas referência e limites dos blocos")
+    parser.add_argument("--falhar-se-incompleta", action="store_true",
+                        help="Manter o relatório JSON e sair com código 1 se houver lacunas")
     args = parser.parse_args()
+    if args.falhar_se_incompleta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
+        parser.error("--falhar-se-incompleta requer saída JSON.")
     if args.sem_texto and not args.csv_observacoes:
         parser.error("--sem-texto exige --csv-observacoes.")
     if args.versiculo is not None and not args.csv_observacoes:
@@ -158,7 +162,10 @@ def main():
         escrever_observacoes_csv(result["referencia"], blocos, sys.stdout, incluir_texto=not args.sem_texto)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        if args.falhar_se_incompleta and result["sem_observacao"]:
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
