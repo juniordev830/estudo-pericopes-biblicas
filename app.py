@@ -113,9 +113,13 @@ def main():
                         help="No CSV de observações, exportar apenas referência e limites dos blocos")
     parser.add_argument("--falhar-se-incompleta", action="store_true",
                         help="Manter o relatório JSON e sair com código 1 se houver lacunas")
+    parser.add_argument("--falhar-se-sobreposta", action="store_true",
+                        help="Manter o relatório JSON e sair com código 1 se blocos se sobrepõem")
     args = parser.parse_args()
     if args.falhar_se_incompleta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
         parser.error("--falhar-se-incompleta requer saída JSON.")
+    if args.falhar_se_sobreposta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
+        parser.error("--falhar-se-sobreposta requer saída JSON.")
     if args.sem_texto and not args.csv_observacoes:
         parser.error("--sem-texto exige --csv-observacoes.")
     if args.versiculo is not None and not args.csv_observacoes:
@@ -136,7 +140,12 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_diagnostico=args.diagnostico or args.csv_sobreposicoes)
+        diagnostico = args.diagnostico or args.csv_sobreposicoes or data.get("diagnostico", False)
+        result = run(data, incluir_diagnostico=diagnostico or args.falhar_se_sobreposta)
+        sobreposta = bool(result.get("sobreposicoes"))
+        if args.falhar_se_sobreposta and not diagnostico:
+            result.pop("sobreposicoes")
+            result.pop("versiculos_anotados")
         if args.versiculo is not None and not data["inicio"] <= args.versiculo <= data["fim"]:
             raise ValueError("O versículo selecionado está fora da perícope.")
         if args.versiculos_entre is not None:
@@ -174,6 +183,8 @@ def main():
             }
         print(json.dumps(relatorio, ensure_ascii=False, indent=2, allow_nan=False))
         if args.falhar_se_incompleta and result["sem_observacao"]:
+            return 1
+        if args.falhar_se_sobreposta and sobreposta:
             return 1
     return 0
 
