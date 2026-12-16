@@ -6,12 +6,32 @@ Organize uma passagem em blocos e identifique versículos ainda sem observação
 
 ## Rodar
 
-Python 3.10 ou mais recente. Por padrão, o programa lê um arquivo JSON local e imprime o relatório em JSON.
+Na raiz do repositório, use Python 3.10 ou mais recente. Não é preciso instalar pacotes. Por padrão, o programa lê um arquivo JSON local e imprime o relatório em JSON.
 
 ```bash
 python app.py exemplo.json
-python -m unittest -v
+python -m unittest discover -v
 ```
+
+### Do primeiro diagnóstico à cobertura completa
+
+Copie `exemplo.json` para `meu-estudo.json`. Na cópia, os blocos cobrem
+os versículos 1 a 3 e 5 a 8 de João 15. Consulte o progresso:
+
+```bash
+python app.py meu-estudo.json --resumo --falhar-se-incompleta
+```
+
+A saída informa 7 de 8 versículos anotados (87,5%), e o comando termina
+com código 1. Leia João 15:4 e acrescente à lista `blocos` um objeto com
+`inicio` e `fim` iguais a 4 e sua anotação no campo `observacao`. No
+segundo diagnóstico, a saída indica 8 de 8 (100%) e código 0. Isso confirma
+apenas que não há lacunas na anotação, não que a interpretação esteja correta.
+
+Para começar outra perícope, altere na cópia a `referencia`, o `inicio` e o
+`fim` gerais. Represente cada trecho anotado com os mesmos três campos de
+bloco, respeitando os limites da passagem. Salve o JSON em UTF-8. O programa
+lê o arquivo, mas não o modifica.
 
 ## Uso
 
