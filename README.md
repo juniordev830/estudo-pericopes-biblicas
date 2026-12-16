@@ -143,4 +143,14 @@ Veja o [contrato da exportação](docs/specs/csv-sobreposicoes.md).
 
 Como tratar lacunas adjacentes sem emitir intervalos sobrepostos? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
+## Validar sem compartilhar o estudo
+
+Na raiz do projeto, execute `python app.py exemplo.json --validar`.
+O comando verifica o JSON e seus blocos com as mesmas regras do relatório,
+sem imprimir o estudo nem modificar o arquivo. Uma entrada válida termina
+sem saída (código 0); uma entrada inválida retorna código 2 e escreve um
+diagnóstico em stderr. Trate esse diagnóstico como privado para arquivos
+reais. Uma lacuna de cobertura não invalida o arquivo: para exigir cobertura
+completa ou ausência de sobreposições, use as opções de relatório correspondentes.
+
 Mantido por [João Junior](https://github.com/juniordev830).
