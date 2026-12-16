@@ -33,6 +33,14 @@ Para começar outra perícope, altere na cópia a `referencia`, o `inicio` e o
 bloco, respeitando os limites da passagem. Salve o JSON em UTF-8. O programa
 lê o arquivo, mas não o modifica.
 
+Use `--falhar-se-sobreposta` em revisões que exigem blocos sem
+sobreposição. Por exemplo, `python app.py exemplo.json --diagnostico --falhar-se-sobreposta`
+mantém o diagnóstico JSON e retorna código 1 se um versículo estiver em
+mais de um bloco. Sobreposições podem ser intencionais, então a opção não
+muda o comportamento padrão. Pode ser combinada com
+`--falhar-se-incompleta`: basta uma das condições para retornar 1. A opção
+também funciona com `--resumo`, sem incluir detalhes extras na saída.
+
 ## Uso
 
 Informe a referência, o primeiro e último versículo da perícope e os blocos já observados. Os intervalos são inclusivos. O relatório devolve os versículos sem observação em `sem_observacao`, as lacunas contíguas em `lacunas` e a cobertura percentual. Cada lacuna usa `inicio` e `fim` inclusivos; quando não há lacunas, a lista é vazia. Os blocos sobrepostos são contados uma única vez.
