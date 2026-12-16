@@ -99,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     saida = parser.add_mutually_exclusive_group()
+    saida.add_argument("--validar", action="store_true", help="Validar a entrada sem emitir relatório")
     saida.add_argument("--resumo", action="store_true", help="Mostrar apenas totais e porcentagem de cobertura em JSON")
     saida.add_argument("--diagnostico", action="store_true", help="Incluir sobreposições no relatório JSON sem editar a entrada")
     saida.add_argument("--csv", action="store_true", help="Exportar os intervalos de versículos sem observação em CSV")
@@ -116,6 +117,8 @@ def main():
     parser.add_argument("--falhar-se-sobreposta", action="store_true",
                         help="Manter o relatório JSON e sair com código 1 se blocos se sobrepõem")
     args = parser.parse_args()
+    if args.validar and (args.falhar_se_incompleta or args.falhar_se_sobreposta):
+        parser.error("--validar não combina com opções de falha por qualidade do relatório.")
     if args.falhar_se_incompleta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
         parser.error("--falhar-se-incompleta requer saída JSON.")
     if args.falhar_se_sobreposta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
@@ -156,6 +159,9 @@ def main():
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+
+    if args.validar:
+        return 0
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
