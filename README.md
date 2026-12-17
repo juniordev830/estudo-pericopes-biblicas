@@ -139,6 +139,52 @@ somente as lacunas. Para analisar as sobreposições numa planilha, use
 Cada linha traz a referência, o versículo e o número de observações.
 Veja o [contrato da exportação](docs/specs/csv-sobreposicoes.md).
 
+## Arquitetura
+
+```mermaid
+flowchart TD
+    subgraph INPUT["Entrada local"]
+        arquivo("Estudo de exemplo<br/>exemplo.json")
+        pipe("JSON pela entrada padrão<br/>app.py · argumento -")
+    end
+    subgraph CLI["Interface de terminal"]
+        leitor("Opções e validação do JSON<br/>app.py · main")
+    end
+    subgraph DOMAIN["Regras de cobertura"]
+        analise("Valida blocos e mede a cobertura<br/>app.py · run")
+        lacunas("Agrupa versículos sem anotação<br/>app.py · agrupar_lacunas")
+    end
+    subgraph OUTPUT["Saídas locais"]
+        json("Relatório ou totais em JSON<br/>app.py · stdout")
+        csv("Exportação para planilha<br/>relatorio_csv.py")
+        valida("Validação sem emitir estudo<br/>app.py · --validar")
+    end
+    arquivo -->|"lê até 1 MB"| leitor
+    pipe -.->|"alternativa ao arquivo"| leitor
+    leitor -->|"entrega o estudo decodificado"| analise
+    analise -->|"converte lacunas em intervalos"| lacunas
+    analise -->|"fornece cobertura e diagnóstico"| json
+    analise -.->|"fornece dados para exportar"| csv
+    analise -.->|"confirma os blocos sem relatório"| valida
+
+    classDef entrada fill:#dcecfb,stroke:#587b9a,color:#172c42
+    classDef cli fill:#ddf2e6,stroke:#498467,color:#193b2c
+    classDef dominio fill:#fbe8d7,stroke:#a07146,color:#462d1a
+    classDef saida fill:#f7dfe8,stroke:#9b6280,color:#43243a
+    class arquivo,pipe entrada
+    class leitor cli
+    class analise,lacunas dominio
+    class json,csv,valida saida
+    style INPUT fill:#f0f7fd,stroke:#587b9a,color:#172c42,rx:12,ry:12
+    style CLI fill:#eff8f2,stroke:#498467,color:#193b2c,rx:12,ry:12
+    style DOMAIN fill:#fff4e8,stroke:#a07146,color:#462d1a,rx:12,ry:12
+    style OUTPUT fill:#fdf1f5,stroke:#9b6280,color:#43243a,rx:12,ry:12
+```
+
+O [programa principal](app.py) lê o [JSON de exemplo](exemplo.json) ou a entrada
+padrão e só emite a saída depois de validar os blocos. A [exportação CSV](relatorio_csv.py)
+recebe os dados do comando e os escreve no terminal; o arquivo de origem não é alterado.
+
 ## Código e roteiro de estudo
 
 Como tratar lacunas adjacentes sem emitir intervalos sobrepostos? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
