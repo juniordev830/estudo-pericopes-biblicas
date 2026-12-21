@@ -116,7 +116,11 @@ def main():
                         help="Manter o relatório JSON e sair com código 1 se houver lacunas")
     parser.add_argument("--falhar-se-sobreposta", action="store_true",
                         help="Manter o relatório JSON e sair com código 1 se blocos se sobrepõem")
+    parser.add_argument("--com-qualidade", action="store_true",
+                        help="No resumo, contar intervalos sem observação e versículos sobrepostos")
     args = parser.parse_args()
+    if args.com_qualidade and not args.resumo:
+        parser.error("--com-qualidade exige --resumo.")
     if args.validar and (args.falhar_se_incompleta or args.falhar_se_sobreposta):
         parser.error("--validar não combina com opções de falha por qualidade do relatório.")
     if args.falhar_se_incompleta and (args.csv or args.csv_observacoes or args.csv_sobreposicoes):
@@ -144,9 +148,11 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         diagnostico = args.diagnostico or args.csv_sobreposicoes or data.get("diagnostico", False)
-        result = run(data, incluir_diagnostico=diagnostico or args.falhar_se_sobreposta)
-        sobreposta = bool(result.get("sobreposicoes"))
-        if args.falhar_se_sobreposta and not diagnostico:
+        result = run(data, incluir_diagnostico=(
+            diagnostico or args.falhar_se_sobreposta or args.com_qualidade
+        ))
+        sobrepostos = len(result.get("sobreposicoes", ()))
+        if (args.falhar_se_sobreposta or args.com_qualidade) and not diagnostico:
             result.pop("sobreposicoes")
             result.pop("versiculos_anotados")
         if args.versiculo is not None and not data["inicio"] <= args.versiculo <= data["fim"]:
@@ -187,10 +193,13 @@ def main():
                 "faltantes": faltantes,
                 "cobertura_percentual": result["cobertura_percentual"],
             }
+            if args.com_qualidade:
+                relatorio["intervalos_sem_observacao"] = len(result["lacunas"])
+                relatorio["versiculos_sobrepostos"] = sobrepostos
         print(json.dumps(relatorio, ensure_ascii=False, indent=2, allow_nan=False))
         if args.falhar_se_incompleta and result["sem_observacao"]:
             return 1
-        if args.falhar_se_sobreposta and sobreposta:
+        if args.falhar_se_sobreposta and sobrepostos:
             return 1
     return 0
 
