@@ -73,6 +73,13 @@ O resumo JSON omite a referência, as posições dos versículos e o texto das
 anotações. Todos os blocos são validados e sobreposições contam apenas uma
 vez. Use `--resumo` no lugar do diagnóstico detalhado ou da exportação CSV.
 
+Para compartilhar também indicadores de revisão sem revelar a passagem nem
+as observações, use `python app.py exemplo.json --resumo --com-qualidade`.
+Além dos totais habituais, o JSON inclui `intervalos_sem_observacao` (uma
+lacuna contínua conta uma vez) e `versiculos_sobrepostos` (cada versículo em
+dois ou mais blocos conta uma vez). Sem essa opção, o formato do resumo
+permanece igual. Os critérios de falha continuam funcionando com o resumo.
+
 Para usar a cobertura em uma automação, rode
 `python app.py exemplo.json --falhar-se-incompleta`. O relatório JSON continua
 disponível: o código é 0 quando todos os versículos têm observação, 1 quando
