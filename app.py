@@ -2,11 +2,11 @@
 
 import argparse
 from collections import Counter
-from contextlib import nullcontext
+import os
+import stat
 import sys
 from relatorio_csv import escrever_csv, escrever_observacoes_csv, escrever_sobreposicoes_csv
 import json
-from pathlib import Path
 
 
 def texto(value):
@@ -83,7 +83,7 @@ def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -93,10 +93,34 @@ def rejeitar_constante_json(constante):
 
 
 MAX_JSON_BYTES = 1_000_000
+VERSION = "0.1.0"
+
+
+def ler_entrada(entrada):
+    """Limit reads and reject special paths without waiting for a FIFO writer."""
+    if entrada == "-":
+        return sys.stdin.buffer.read(MAX_JSON_BYTES + 1)
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        # Validate before opening devices and again on the descriptor to cover
+        # replacements between the initial check and open.
+        if not stat.S_ISREG(os.stat(entrada).st_mode):
+            raise ValueError("A entrada por caminho deve ser um arquivo regular.")
+        descriptor = os.open(entrada, flags)
+        try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise ValueError("A entrada por caminho deve ser um arquivo regular.")
+            with os.fdopen(descriptor, "rb", closefd=False) as source:
+                return source.read(MAX_JSON_BYTES + 1)
+        finally:
+            os.close(descriptor)
+    except OSError:
+        raise ValueError("Não foi possível ler o arquivo JSON local.") from None
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     saida = parser.add_mutually_exclusive_group()
     saida.add_argument("--validar", action="store_true", help="Validar a entrada sem emitir relatório")
@@ -135,9 +159,7 @@ def main():
         parser.error("--versiculos-entre exige --csv-observacoes.")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
-        with entrada as source:
-            raw = source.read(MAX_JSON_BYTES + 1)
+        raw = ler_entrada(args.entrada)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(

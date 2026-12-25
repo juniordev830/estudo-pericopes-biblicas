@@ -2,7 +2,7 @@
 
 **Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
-Organize uma passagem em blocos e identifique versículos ainda sem observação.
+Versão local 0.1.0. Organize uma passagem em blocos e identifique versículos ainda sem observação.
 
 ## Rodar
 
@@ -155,7 +155,7 @@ flowchart TD
         pipe("JSON pela entrada padrão<br/>app.py · argumento -")
     end
     subgraph CLI["Interface de terminal"]
-        leitor("Opções e validação do JSON<br/>app.py · main")
+        leitor("Leitura limitada de arquivo regular ou stdin<br/>app.py · ler_entrada e main")
     end
     subgraph DOMAIN["Regras de cobertura"]
         analise("Valida blocos e mede a cobertura<br/>app.py · run")
@@ -205,5 +205,33 @@ sem saída (código 0); uma entrada inválida retorna código 2 e escreve um
 diagnóstico em stderr. Trate esse diagnóstico como privado para arquivos
 reais. Uma lacuna de cobertura não invalida o arquivo: para exigir cobertura
 completa ou ausência de sobreposições, use as opções de relatório correspondentes.
+
+## Privacidade e distribuição local
+
+A leitura por caminho aceita somente arquivos regulares (incluindo links
+explícitos para arquivos regulares); pipes nomeados e dispositivos não são
+aceitos. A entrada padrão continua suportada. O limite é de 1.000.000 bytes.
+Erros de abertura e de campos JSON repetidos não expõem caminhos nem
+nomes de campos desconhecidos. O programa não grava sua entrada nem envia
+dados pela rede. O terminal e os arquivos para os quais você redirecionar
+a saída permanecem sob seu controle. Relatórios detalhados podem conter
+informações privadas; prefira o resumo ao compartilhar.
+
+```bash
+python app.py --version
+python tools/package_release.py estudo-pericopes-0.1.0.zip
+```
+
+O ZIP de fontes contém apenas código, testes, documentação, exemplo já
+versionado e manifesto SHA-256. O script não sobrescreve um arquivo
+existente. A suíte verifica duas construções byte a byte e executa a CLI
+extraída; para reconstruir de forma reproduzível use a mesma revisão.
+Não é necessário instalar dependências de execução. Para retornar à versão
+anterior, mantenha o ZIP validado daquela revisão e execute-o em uma pasta
+separada. O projeto não declara licença autoral; o pacote é para validação
+privada e não autoriza redistribuição. O exemplo contém somente referências
+e observações ilustrativas, não incorpora textos bíblicos ou comentários
+de editoras. Os links externos não fazem parte do pacote. Verifique seus
+direitos sobre qualquer conteúdo que incluir nas próprias anotações.
 
 Mantido por [João Junior](https://github.com/juniordev830).
