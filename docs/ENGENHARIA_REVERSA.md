@@ -10,7 +10,7 @@ Mapeamento de blocos do texto e lacunas de observação. Em app.py, siga run at�
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON regular ou stdin"] --> CLI["app.py · ler_entrada e main"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
@@ -20,7 +20,7 @@ flowchart TD
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `agrupar_lacunas`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `ler_entrada`, `texto`, `inteiro`, `agrupar_lacunas`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
 
 ## Roteiro de estudo e desenvolvimento
